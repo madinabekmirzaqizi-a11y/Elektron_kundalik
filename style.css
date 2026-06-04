@@ -1,0 +1,86 @@
+/* Fon rasmi yoyilishi */
+.login-bg {
+    background-image: linear-gradient(rgba(15, 32, 67, 0.85), rgba(15, 32, 67, 0.85)), 
+                      url('image_02cb41.jpg'); /* O'zingiz kiritgan maktab rasmi nomi */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.role-card {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-radius: 16px;
+    padding: 35px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+    width: 100%;
+    max-width: 450px;
+}
+
+/* Yangi Sinf kartochkalarining dizayni */
+.sinf-card {
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+}
+
+.sinf-card:hover {
+    transform: translateY(-4px);
+    border-color: #0d6efd;
+    box-shadow: 0 8px 15px rgba(13, 110, 253, 0.15);
+}
+
+.sinf-card i {
+    font-size: 2.5rem;
+    color: #0d6efd;
+    display: block;
+    margin-bottom: 10px;
+}
+
+/* Sidebar */
+.sidebar {
+    background-color: #1a252f;
+    border-right: 1px solid #2c3e50;
+}
+
+.sidebar .nav-link {
+    color: #ecf0f1;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.sidebar .nav-link:hover, .sidebar .nav-link.active {
+    background-color: #34495e;
+    color: #3498db !important;
+    font-weight: bold;
+}
+
+/* Chat */
+.chat-box {
+    height: 300px;
+    overflow-y: auto;
+    background-color: #f8f9fa;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}

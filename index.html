@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>eKundalik Tizimi</title>
+    <!-- Bootstrap 5 CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Bootstrap Icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <!-- Maxsus Stil -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ================= 1-SAHIFA: ROL TANLASH VA LOGIN ================= -->
+    <div id="loginPage" class="login-bg">
+      <div class="role-card animate-fade-in">
+        <h2 class="fw-bold text-primary text-center mb-3">KUNDALIK</h2>
+
+        <!-- 1-Qadam: Rol tanlash -->
+        <div id="roleSelectStep">
+          <p class="text-muted text-center mb-4">
+            Tizimga kim sifatida kirmoqchisiz?
+          </p>
+          <div class="d-grid gap-2">
+            <button
+              onclick="chooseRole('director')"
+              class="btn btn-outline-primary btn-lg text-start px-4 py-3"
+            >
+              <i class="bi bi-building-gear me-3"></i> Tashkilot (Direktor)
+            </button>
+            <button
+              onclick="chooseRole('teacher')"
+              class="btn btn-outline-primary btn-lg text-start px-4 py-3"
+            >
+              <i class="bi bi-person-workspace me-3"></i> Fan Ustori
+            </button>
+            <button
+              onclick="chooseRole('student')"
+              class="btn btn-outline-primary btn-lg text-start px-4 py-3"
+            >
+              <i class="bi bi-mortarboard me-3"></i> O'quvchi
+            </button>
+            <button
+              onclick="chooseRole('parent')"
+              class="btn btn-outline-primary btn-lg text-start px-4 py-3"
+            >
+              <i class="bi bi-people me-3"></i> Ota-ona
+            </button>
+          </div>
+        </div>
+
+        <!-- 2-Qadam: Login va Parol kiritish -->
+        <div id="authStep" class="d-none">
+          <p
+            id="selectedRoleLabel"
+            class="fw-bold text-center text-primary mb-3"
+          ></p>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Login:</label>
+            <input
+              type="text"
+              id="username"
+              class="form-control"
+              placeholder="Namuna: ali9"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Parol:</label>
+            <div class="input-group">
+              <input
+                type="password"
+                id="password"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                class="form-control"
+                placeholder="Faqat raqam"
+                oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+              />
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                onclick="togglePasswordVisibility()"
+              >
+                <i id="eyeIcon" class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="d-grid gap-2 mt-4">
+            <button onclick="handleLogin()" class="btn btn-success btn-lg">
+              Tizimga kirish
+            </button>
+            <button onclick="backToRoles()" class="btn btn-light border">
+              Orqaga
+            </button>
+          </div>
+
+          <p
+            id="loginError"
+            class="text-danger text-center fw-bold mt-2 small"
+          ></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ASOSIY INTERFEYS CONTAINER ================= -->
+    <div id="mainInterface" class="container-fluid d-none p-0">
+      <div class="row g-0 min-vh-100">
+        <!-- CHAP SIDEBAR (MENU) -->
+        <div
+          class="col-md-3 col-lg-2 sidebar d-flex flex-column justify-content-between p-3 text-white"
+        >
+          <div>
+            <h3 id="sidebarRoleTitle" class="fw-bold mb-1 text-info">
+              Rol nomi
+            </h3>
+            <p id="sidebarUserSub" class="small text-white-50 mb-4">
+              Foydalanuvchi
+            </p>
+            <hr />
+            <div id="sidebarMenu" class="nav nav-pills flex-column gap-2"></div>
+          </div>
+          <button onclick="logout()" class="btn btn-danger w-100 mt-4 py-2">
+            <i class="bi bi-box-arrow-left me-2"></i> Chiqish
+          </button>
+        </div>
+
+        <!-- O'NG ASOSIY KONTENT SOHA -->
+        <div
+          class="col-md-9 col-lg-10 bg-light p-4"
+          style="overflow-y: auto; max-height: 100vh"
+        >
+          <!-- ================= DIREKTOR PANELI ================= -->
+          <div id="directorPanel" class="role-panel d-none">
+            <!-- 1-Bosqich: Sinflar Ro'yxati Oynasi -->
+            <div id="dirClassListView" class="sub-view">
+              <div
+                class="d-flex justify-content-between align-items-center mb-4"
+              >
+                <h2 class="fw-bold m-0">Maktab Sinflari Ro'yxati</h2>
+                <button onclick="handleSinfQoshish()" class="btn btn-primary">
+                  <i class="bi bi-plus-circle me-2"></i>Yangi Sinf Qo'shish
+                </button>
+              </div>
+              <p class="text-muted">
+                Dars jadvali va o'quvchilar ro'yxatini boshqarish uchun sinfni
+                tanlang:
+              </p>
+              <div
+                id="sinflarGrid"
+                class="row row-cols-2 row-cols-md-4 row-cols-lg-6 g-3 mt-2"
+              ></div>
+            </div>
+
+            <!-- 2-Bosqich: Tanlangan Sinfning Alohida Ichki Oynasi -->
+            <div id="dirSingleJadvalView" class="sub-view d-none">
+              <div
+                class="d-flex justify-content-between align-items-center mb-3"
+              >
+                <button
+                  onclick="backToClassList()"
+                  class="btn btn-secondary btn-sm"
+                >
+                  <i class="bi bi-arrow-left me-2"></i> Sinflarga qaytish
+                </button>
+                <h2 class="fw-bold m-0 text-primary" id="selectedClassTitle">
+                  Sinf boshqaruvi
+                </h2>
+              </div>
+
+              <div class="row">
+                <!-- Dars jadvali qismi -->
+                <div class="col-lg-7">
+                  <div class="card p-3 shadow-sm mb-4">
+                    <h5 class="fw-bold mb-3 text-secondary">
+                      Yangi dars soati biriktirish
+                    </h5>
+                    <form
+                      id="jadvalForm"
+                      class="row g-2"
+                      onsubmit="handleJadvalQoshish(event)"
+                    >
+                      <div class="col-md-4">
+                        <select
+                          id="jKun"
+                          class="form-select form-select-sm"
+                          required
+                        >
+                          <option value="Dushanba">Dushanba</option>
+                          <option value="Seshanba">Seshanba</option>
+                          <option value="Chorshanba">Chorshanba</option>
+                          <option value="Payshanba">Payshanba</option>
+                          <option value="Juma">Juma</option>
+                          <option value="Shanba">Shanba</option>
+                        </select>
+                      </div>
+                      <div class="col-md-4">
+                        <input
+                          type="text"
+                          id="jFan"
+                          class="form-control form-control-sm"
+                          placeholder="Fan nomi"
+                          required
+                        />
+                      </div>
+                      <div class="col-md-4">
+                        <input
+                          type="text"
+                          id="jUstoz"
+                          class="form-control form-control-sm"
+                          placeholder="Ustoz ismi"
+                          required
+                        />
+                      </div>
+                      <div class="col-12 mt-2">
+                        <button
+                          type="submit"
+                          class="btn btn-success btn-sm w-100"
+                        >
+                          Darsni jadvalga qo'shish
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+
+                  <div class="card shadow-sm p-3">
+                    <h6 class="fw-bold text-muted mb-2">
+                      Hafalik Dars Jadvali
+                    </h6>
+                    <div class="table-responsive">
+                      <table class="table table-hover align-middle m-0 small">
+                        <thead class="table-dark">
+                          <tr>
+                            <th>Kun</th>
+                            <th>Fan</th>
+                            <th>Ustoz</th>
+                            <th style="width: 50px">Amal</th>
+                          </tr>
+                        </thead>
+                        <tbody id="dirJadvalTableBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- YANGI QO'SHILDI: O'quvchilar ro'yxati qismi -->
+                <div class="col-lg-5">
+                  <div
+                    class="card p-3 shadow-sm mb-4 bg-white border-start border-3 border-primary"
+                  >
+                    <h5 class="fw-bold mb-3 text-primary">
+                      Sinfga yangi o'quvchi qo'shish
+                    </h5>
+                    <form
+                      onsubmit="handleOquvchiQoshish(event)"
+                      class="input-group input-group-sm"
+                    >
+                      <input
+                        type="text"
+                        id="dirOquvchiIsm"
+                        class="form-control"
+                        placeholder="Familiya Ism sharifi"
+                        required
+                      />
+                      <button type="submit" class="btn btn-primary">
+                        Qo'shish
+                      </button>
+                    </form>
+                  </div>
+
+                  <div class="card shadow-sm p-3">
+                    <h6 class="fw-bold text-muted mb-2">
+                      Sinf O'quvchilari Ro'yxati
+                    </h6>
+                    <div
+                      class="table-responsive"
+                      style="max-height: 300px; overflow-y: auto"
+                    >
+                      <table
+                        class="table table-sm table-striped align-middle m-0 small"
+                      >
+                        <thead class="table-secondary">
+                          <tr>
+                            <th>O'quvchi F.I.Sh</th>
+                            <th style="width: 50px; text-align: center">
+                              Amal
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody id="dirOquvchilarTableBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Boshqa direktor bo'limlari -->
+            <div id="dirSuhbatView" class="sub-view d-none">
+              <h2 class="fw-bold mb-4">
+                Ustozlar va Ota-onalar Suhbatlari Nazorati
+              </h2>
+              <div id="dirSuhbatlarLog" class="d-flex flex-column gap-3"></div>
+            </div>
+
+            <div id="dirElonView" class="sub-view d-none">
+              <h2 class="fw-bold mb-4">Maktab bo'yicha E'lon Joylash</h2>
+              <div class="card p-4 shadow-sm mb-4">
+                <div class="input-group">
+                  <input
+                    type="text"
+                    id="dirElonInput"
+                    class="form-control form-control-lg"
+                    placeholder="Muhim e'lon matnini yozing..."
+                  />
+                  <button
+                    onclick="handleElonQoshish()"
+                    class="btn btn-primary px-4"
+                  >
+                    E'lonni tarqatish
+                  </button>
+                </div>
+              </div>
+              <div
+                id="dirElonlarRo'yxati"
+                class="d-flex flex-column gap-3"
+              ></div>
+            </div>
+          </div>
+
+          <!-- ================= O'QITUVCHI PANEL ================= -->
+          <div id="teacherPanel" class="role-panel d-none">
+            <h2 class="fw-bold mb-3">O'qituvchi Ishchi Kabineti</h2>
+
+            <!-- Sinf tanlash endi dinamik direktor qo'shgan barcha sinflarni o'qiydi -->
+            <div
+              class="card p-3 shadow-sm mb-4 bg-white border-start border-primary border-4"
+            >
+              <label class="form-label fw-bold"
+                ><i class="bi bi-filter-square me-2"></i>Sinfni tanlang:</label
+              >
+              <select
+                id="teacherSinfSelect"
+                class="form-select form-select-lg"
+                onchange="onTeacherSinfChange()"
+              >
+                <!-- JavaScript dinamik to'ldiradi -->
+              </select>
+            </div>
+
+            <ul class="nav nav-tabs mb-4">
+              <li class="nav-item">
+                <button
+                  class="nav-link active"
+                  id="tabBaho"
+                  onclick="switchTeacherSubView('baholash')"
+                >
+                  Baho va Davomat
+                </button>
+              </li>
+              <li class="nav-item">
+                <button
+                  class="nav-link"
+                  id="tabVazifa"
+                  onclick="switchTeacherSubView('vazifa')"
+                >
+                  Vazifa & Kitob Yuklash
+                </button>
+              </li>
+              <li class="nav-item">
+                <button
+                  class="nav-link"
+                  id="tabSuhbat"
+                  onclick="switchTeacherSubView('suhbat')"
+                >
+                  Ota-ona bilan aloqa
+                </button>
+              </li>
+            </ul>
+
+            <!-- Baholash bo'limi -->
+            <div id="tBaholashView" class="t-sub-view">
+              <div class="card p-4 shadow-sm mb-4">
+                <form class="row g-3" onsubmit="handleBahoQoshish(event)">
+                  <div class="col-md-3">
+                    <select id="tStudentName" class="form-select" required>
+                      <!-- Faqat tanlangan sinf o'quvchilari chiqadi -->
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <input
+                      type="text"
+                      id="tFanNomi"
+                      class="form-control"
+                      placeholder="Fan nomi"
+                      required
+                    />
+                  </div>
+                  <div class="col-md-2">
+                    <select id="tBaho" class="form-select" required>
+                      <option value="">Baho</option>
+                      <option value="5">5</option>
+                      <option value="4">4</option>
+                      <option value="3">3</option>
+                      <option value="2">2</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2">
+                    <select id="tDavomat" class="form-select" required>
+                      <option value="Keldi">Keldi</option>
+                      <option value="Kelmadi">Kelmadi</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2">
+                    <button type="submit" class="btn btn-success w-100">
+                      Saqlash
+                    </button>
+                  </div>
+                </form>
+              </div>
+              <div class="card shadow-sm p-3">
+                <table class="table table-striped">
+                  <thead class="table-dark">
+                    <tr>
+                      <th>O'quvchi</th>
+                      <th>Fan</th>
+                      <th>Baho</th>
+                      <th>Davomat</th>
+                      <th style="width: 80px">Amal</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tBahoTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Vazifalar bo'limi -->
+            <div id="tVazifaView" class="t-sub-view d-none">
+              <div class="card p-4 shadow-sm">
+                <h4 class="fw-bold mb-3">Yangi Uy Vazifasi yuklash</h4>
+                <div class="mb-3">
+                  <label class="form-label">Hafta kuni</label>
+                  <select id="tVazifakun" class="form-select">
+                    <option value="Dushanba">Dushanba</option>
+                    <option value="Seshanba">Seshanba</option>
+                    <option value="Chorshanba">Chorshanba</option>
+                    <option value="Payshanba">Payshanba</option>
+                    <option value="Juma">Juma</option>
+                    <option value="Shanba">Shanba</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Vazifa matni</label>
+                  <textarea
+                    id="tVazifaMatn"
+                    class="form-control"
+                    rows="3"
+                    placeholder="Masalan: 45-misol yechish..."
+                  ></textarea>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Tavsiya etilgan darslik nomi</label>
+                  <input
+                    type="text"
+                    id="tKitobNomi"
+                    class="form-control"
+                    placeholder="Masalan: Matematika 9-sinf"
+                  />
+                </div>
+                <button onclick="handleVazifaSaqlash()" class="btn btn-primary">
+                  Tizimga yuklash
+                </button>
+              </div>
+            </div>
+
+            <!-- Ota-ona bilan suhbat bo'limi (Sinf va O'quvchi tanlanadigan qilindi) -->
+            <div id="tSuhbatView" class="t-sub-view d-none">
+              <div class="card p-3 shadow-sm mb-3 bg-light">
+                <div class="row g-2">
+                  <div class="col-md-6">
+                    <label class="small fw-bold"
+                      >Suhbatlashish uchun o'quvchini tanlang:</label
+                    >
+                    <select
+                      id="tSuhbatOquvchiSelect"
+                      class="form-select form-select-sm"
+                    >
+                      <!-- Dinamik o'quvchilar -->
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="card shadow-sm">
+                <div class="card-body chat-box" id="tChatLog"></div>
+                <div class="card-footer">
+                  <div class="input-group">
+                    <input
+                      type="text"
+                      id="tChatInput"
+                      class="form-control"
+                      placeholder="Xabar yozing..."
+                    />
+                    <button
+                      onclick="sendChatMessage('teacher')"
+                      class="btn btn-primary"
+                    >
+                      Yuborish
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ================= O'QUVCHI PANEL ================= -->
+          <div id="studentPanel" class="role-panel d-none">
+            <h2 class="fw-bold mb-4">
+              Sizning Shaxsiy Kundaligingiz va Vazifalar
+            </h2>
+            <div id="studentDiaryGrid" class="table-responsive mt-4">
+              <!-- JavaScript vazifalar jadvalini aynan shu yerga joylaydi -->
+            </div>
+          </div>
+
+          <!-- ================= OTA-ONA PANEL ================= -->
+          <!-- ==================== OTA-ONA PANELI ==================== -->
+          <div id="parentPanel" class="d-none">
+            <!-- 1-QADAM: Sinf va Farzandni tanlash ko'rinishi -->
+            <div id="parentSelectChildView">
+              <div class="card p-4 shadow-sm mb-4 bg-white">
+                <h4 class="fw-bold text-primary mb-3">
+                  <i class="bi bi-people-fill"></i> Farzandning sinfi va ismini
+                  tanlang
+                </h4>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold"
+                      >Sinfni tanlang:</label
+                    >
+                    <select
+                      id="parentClassSelect"
+                      class="form-select"
+                      onchange="loadParentStudentsByClass()"
+                    >
+                      <option value="">-- Sinfni tanlang --</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold"
+                      >O'quvchini (Farzandingizni) tanlang:</label
+                    >
+                    <select
+                      id="parentStudentSelect"
+                      class="form-select"
+                      disabled
+                      onchange="enableChildViewBtn()"
+                    >
+                      <option value="">-- Avval sinfni tanlang --</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="text-end mt-4">
+                  <button
+                    id="viewChildDashboardBtn"
+                    class="btn btn-primary px-4 fw-bold"
+                    disabled
+                    onclick="openChildFullDashboard()"
+                  >
+                    Farzandim Kundaligini Ochish
+                    <i class="bi bi-arrow-right-short"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2-QADAM: Farzandning To'liq Shaxsiy Kundaligi -->
+            <div id="childFullDashboardView" class="d-none animate-fade-in">
+              <button
+                class="btn btn-sm btn-secondary mb-3"
+                onclick="backToChildSelection()"
+              >
+                <i class="bi bi-arrow-left"></i> Boshqa farzandni tanlash
+              </button>
+
+              <h3 class="fw-bold text-dark mb-4" id="selectedChildTitleHeader">
+                Farzandingiz Kundaligi
+              </h3>
+
+              <!-- Tab tugmalari -->
+              <ul class="nav nav-tabs mb-3" id="childTab" role="tablist">
+                <li class="nav-item">
+                  <button
+                    class="nav-link active fw-bold parent-tab-btn"
+                    onclick="switchParentTab('baho', this)"
+                  >
+                    Baho va Davomat
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button
+                    class="nav-link fw-bold parent-tab-btn"
+                    onclick="switchParentTab('jadval', this)"
+                  >
+                    Haftalik Dars Jadvali
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button
+                    class="nav-link fw-bold parent-tab-btn"
+                    onclick="switchParentTab('vazifa', this)"
+                  >
+                    Vazifa & E'lonlar
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button
+                    class="nav-link fw-bold text-info parent-tab-btn"
+                    onclick="switchParentTab('suhbat', this)"
+                  >
+                    <i class="bi bi-chat-dots"></i> Ustoz bilan Suhbat
+                  </button>
+                </li>
+              </ul>
+
+              <div class="tab-content bg-white p-3 rounded shadow-sm">
+                <!-- Tab 1: Baho va Davomat -->
+                <div class="parent-tab-content" id="p-tab-baho">
+                  <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                      <div
+                        class="p-3 bg-success text-white rounded text-center"
+                      >
+                        <small class="d-block text-uppercase"
+                          >Choraklik O'rtacha Ball</small
+                        >
+                        <h2 class="fw-bold m-0" id="childAverageBall">0</h2>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="p-3 bg-danger text-white rounded text-center">
+                        <small class="d-block text-uppercase"
+                          >Qoldirilgan Darslar</small
+                        >
+                        <h2 class="fw-bold m-0" id="childAbsencesCount">
+                          0 ta dars
+                        </h2>
+                      </div>
+                    </div>
+                  </div>
+                  <table class="table table-sm table-bordered align-middle">
+                    <thead class="table-dark">
+                      <tr>
+                        <th>Fan nomi</th>
+                        <th>Baho</th>
+                        <th>Davomat</th>
+                      </tr>
+                    </thead>
+                    <tbody id="parentChildBahoTable"></tbody>
+                  </table>
+                </div>
+
+                <!-- Tab 2: Haftalik Dars Jadvali -->
+                <div class="parent-tab-content d-none" id="p-tab-jadval">
+                  <h6 class="fw-bold text-secondary mb-3">
+                    Farzandingizning haftalik dars vaqtlari
+                  </h6>
+                  <table class="table table-sm table-bordered">
+                    <thead class="table-secondary">
+                      <tr>
+                        <th>Kun</th>
+                        <th>Fan</th>
+                        <th>Ustoz</th>
+                      </tr>
+                    </thead>
+                    <tbody id="parentChildJadvalTable"></tbody>
+                  </table>
+                </div>
+
+                <!-- Tab 3: Vazifalar va E'lonlar -->
+                <div class="parent-tab-content d-none" id="p-tab-vazifa">
+                  <h6 class="fw-bold text-primary mb-3">
+                    Sinfga tegishli vazifalar va maktab e'lonlari
+                  </h6>
+                  <div
+                    id="parentChildVazifalarList"
+                    class="list-group gap-2"
+                  ></div>
+                </div>
+
+                <!-- Tab 4: Ustoz bilan Suhbat -->
+                <div class="parent-tab-content d-none" id="p-tab-suhbat">
+                  <h5 class="fw-bold text-info mb-3">
+                    <i class="bi bi-envelope-paper"></i> Sinf rahbariga murojaat
+                    yo'llash
+                  </h5>
+                  <div class="mb-3">
+                    <textarea
+                      id="parentMsgToTeacherText"
+                      class="form-control"
+                      rows="3"
+                      placeholder="Sinf rahbariga xabaringizni yozing..."
+                    ></textarea>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-info text-white btn-sm px-4 shadow-sm"
+                    onclick="sendParentMessageFromDashboard()"
+                  >
+                    <i class="bi bi-send"></i> Xabarni yuborish
+                  </button>
+                  <hr class="my-4" />
+                  <h6 class="fw-bold text-muted mb-2">Suhbat tarixi:</h6>
+                  <div
+                    id="parentDashboardChatLog"
+                    class="d-flex flex-column gap-2"
+                    style="max-height: 250px; overflow-y: auto"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bundle.min.js"></script>
+    <!-- Maxsus Skript -->
+    <script src="script.js"></script>
+  </body>
+</html>
